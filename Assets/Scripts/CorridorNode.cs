@@ -14,6 +14,7 @@ public class CorridorNode : Node
     private int corridorWidth;
     private int modifierDistanceFromWall = 1;
 
+    
     public CorridorNode(Node node1, Node node2, int corridorWidth) : base(null)
     {
         this.structure1 = node1;
@@ -42,6 +43,8 @@ public class CorridorNode : Node
         }
     }
 
+
+    
     private void ProcessRoomInRelationRightOrLeft(Node structure1, CorridorNode corridorNode, Node structure2)
     {
         Node leftStructure = null;
@@ -88,6 +91,7 @@ public class CorridorNode : Node
         }
         BottomLeftAreaCorner = new Vector2Int(leftStructure.BottomRightAreaCorner.x, y);
         TopRightAreaCorner = new Vector2Int(rightStructure.TopLeftAreaCorner.x, y + this.corridorWidth);
+        leftStructure.ConnectTo(rightStructure);
     
     }
 
@@ -169,6 +173,7 @@ public class CorridorNode : Node
         }
         BottomLeftAreaCorner = new Vector2Int(x, bottomStucture.TopLeftAreaCorner.y);
         TopRightAreaCorner = new Vector2Int(x + this.corridorWidth, topstructure.BottomLeftAreaCorner.y);
+        bottomStucture.ConnectTo(topstructure);
 
     }
 
@@ -200,6 +205,8 @@ public class CorridorNode : Node
         return -1;
     }
 
+
+    //checks what direction struc2 is to struc1
     private RelativePosition CheckPositionStructure2AgainstStructure1()
     {
         Vector2 middlePointStructure1Temp = ((Vector2)structure1.TopRightAreaCorner + structure1.BottomLeftAreaCorner) / 2;

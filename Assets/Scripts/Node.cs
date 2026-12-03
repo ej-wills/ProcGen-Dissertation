@@ -19,6 +19,9 @@ public abstract class Node
 
     public int TreeLayerIndex { get; set; }
 
+    public Tags tags { get; } = new Tags();
+    public List<Node> neighbours { get; } = new List<Node>();
+
 
     protected Node(Node parentNode)
     {
@@ -41,4 +44,15 @@ public abstract class Node
     {
         childrenNodeList.Remove(node);
     }
+
+    public void ConnectTo(Node other)
+    {
+        UnityEngine.Debug.Log($"Connect {BottomLeftAreaCorner} <-> {other.BottomLeftAreaCorner}");
+        if (!neighbours.Contains(other)) neighbours.Add(other);
+        if(!other.neighbours.Contains(this)) other.neighbours.Add(this);
+    }
+
+    public int Width => TopRightAreaCorner.x - BottomLeftAreaCorner.x;
+    public int Height => TopRightAreaCorner.y - BottomLeftAreaCorner.y;
+
 }

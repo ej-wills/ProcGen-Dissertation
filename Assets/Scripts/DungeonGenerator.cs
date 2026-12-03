@@ -21,7 +21,7 @@ public class DungeonGenerator
     }
 
 
-    public List<Node> CalculateDungeon(int maxIterations, int roomWidthMin, int roomLengthMin, float roomBottomCornerModifier, float roomTopCornerModifier, int roomOffset, int corridorWidth)
+    public List<Node> CalculateDungeon(int maxIterations, int roomWidthMin, int roomLengthMin, float roomBottomCornerModifier, float roomTopCornerModifier, int roomOffset, int corridorWidth, int seed)
     {
         BinarySpacePartitioner bsp = new BinarySpacePartitioner(dungeonWidth, dungeonLength);
         allNodesCollection = bsp.PrepareNodesCollection(maxIterations, roomWidthMin, roomLengthMin);
@@ -33,7 +33,12 @@ public class DungeonGenerator
         CorridorGenerator corridorGenerator = new CorridorGenerator();
         var corridorList = corridorGenerator.CreateCorridor(allNodesCollection, corridorWidth);
         
-        
+        //tags
+        var rooms = roomList.Cast<Node>().ToList();
+        foreach (var r in rooms) UnityEngine.Debug.Log($"neighbours: {r.neighbours.Count}");
+        RoomLabeler.Label(rooms);
+        var rules = new List<GenerationRule> { new BossRule() };
+        new RuleRunner(seed).Run(rooms, rules);
         
         return new List<Node>(roomList).Concat(corridorList).ToList();
     }

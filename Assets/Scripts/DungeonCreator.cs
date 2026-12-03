@@ -1,18 +1,26 @@
+using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
 
 public class DungeonCreator : MonoBehaviour
 {
     public int dungeonWidth, dungeonLength;
     public int roomWidthMin, roomLengthMin;
-    public int maxIterations;
+    public int maxIterations; // how many times the space divides to create rooms
     public int corridorWidth;
     public Material material;
+    public Material bossMaterial;
     [Range(0.0f, 0.3f)]
     public float roomBottomCornerModifier;
     [Range(0.7f, 1.0f)]
     public float roomTopCornerModifier;
     [Range(0, 2)]
     public int roomOffset;
+
+    public int seed = 12345;
+    private Node root;
+    private List<Node> rooms;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,16 +31,21 @@ public class DungeonCreator : MonoBehaviour
     private void CreateDungeon()
     {
         DungeonGenerator generator = new DungeonGenerator(dungeonWidth, dungeonLength);
-        var listOFRooms = generator.CalculateDungeon(maxIterations, roomWidthMin, roomLengthMin, roomBottomCornerModifier, roomTopCornerModifier, roomOffset, corridorWidth);
+        UnityEngine.Random.InitState(seed);
+        var listOFRooms = generator.CalculateDungeon(maxIterations, roomWidthMin, roomLengthMin, roomBottomCornerModifier, roomTopCornerModifier, roomOffset, corridorWidth, seed);
 
         for(int i = 0; i < listOFRooms.Count; i++)
         {
-            CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner);
+            Material mat = material;
+            if (listOFRooms[i] is RoomNode room && room.tags.Has(RoomTag.Boss)) { mat = bossMaterial; }
+            CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner, mat);
         }
+
+
 
     }
 
-   private void CreateMesh(Vector2 bottomLeftCorner, Vector2 topRightCorner)
+   private void CreateMesh(Vector2 bottomLeftCorner, Vector2 topRightCorner, Material mat)
     {
         Vector3 bottomLeftV = new Vector3(bottomLeftCorner.x,0,bottomLeftCorner.y);
         Vector3 bottomRightV = new Vector3(topRightCorner.x,0,bottomLeftCorner.y);
@@ -72,7 +85,7 @@ public class DungeonCreator : MonoBehaviour
         dungeonFloor.transform.position = Vector3.zero;
         dungeonFloor.transform.localScale = Vector3.one;
         dungeonFloor.GetComponent<MeshFilter>().mesh = mesh;
-        dungeonFloor.GetComponent<MeshRenderer>().material = material;
+        dungeonFloor.GetComponent<MeshRenderer>().material = mat;
     }
 
 

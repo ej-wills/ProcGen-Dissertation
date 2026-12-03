@@ -155,9 +155,11 @@ MonoBehaviour:
   maxIterations: 10
   corridorWidth: 5
   material: {fileID: 2100000, guid: fe7984dcb3143eb4badb94141b9c0ce0, type: 2}
+  bossMaterial: {fileID: 2100000, guid: 06c76cb821dd5c64b951ea6374b5eec9, type: 2}
   roomBottomCornerModifier: 0.04
   roomTopCornerModifier: 0.793
   roomOffset: 1
+  seed: 234567
 --- !u!4 &14188959
 Transform:
   m_ObjectHideFlags: 0
