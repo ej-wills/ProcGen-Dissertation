@@ -21,6 +21,7 @@ public class DungeonCreator : MonoBehaviour
     private Node root;
     private List<Node> rooms;
 
+    public TagLibrary tagLibrary;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -32,12 +33,12 @@ public class DungeonCreator : MonoBehaviour
     {
         DungeonGenerator generator = new DungeonGenerator(dungeonWidth, dungeonLength);
         UnityEngine.Random.InitState(seed);
-        var listOFRooms = generator.CalculateDungeon(maxIterations, roomWidthMin, roomLengthMin, roomBottomCornerModifier, roomTopCornerModifier, roomOffset, corridorWidth, seed);
+        var listOFRooms = generator.CalculateDungeon(maxIterations, roomWidthMin, roomLengthMin, roomBottomCornerModifier, roomTopCornerModifier, roomOffset, corridorWidth, seed, tagLibrary);
 
         for(int i = 0; i < listOFRooms.Count; i++)
         {
             Material mat = material;
-            if (listOFRooms[i] is RoomNode room && room.tags.Has(RoomTag.Boss)) { mat = bossMaterial; }
+            if (listOFRooms[i] is RoomNode room && room.tags.Has(tagLibrary.boss)) { mat = bossMaterial; }
             CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner, mat);
         }
 

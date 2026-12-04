@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a30c0fe1dc936cc4ba78bb778419a414, type: 3}
+  m_Name: Library
+  m_EditorClassIdentifier: Assembly-CSharp::TagLibrary
+  boss: {fileID: 11400000, guid: 975277880e431c6469f8fe39d7138d2f, type: 2}
+  treasure: {fileID: 11400000, guid: 79644053e30a67d40b28e532ff43b8e9, type: 2}
+  deadEnd: {fileID: 11400000, guid: 2bff04ebfc1806a42a119c6cb96818e9, type: 2}
+  large: {fileID: 11400000, guid: 885b499b8ae5124488d8f4cc3dd26dd1, type: 2}

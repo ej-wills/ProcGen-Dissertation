@@ -2,12 +2,18 @@ using UnityEngine;
 
 public class BossRule : GenerationRule
 {
-    public BossRule() : base(maximum: 1){}
+    private readonly TagLibrary library;
+    public BossRule(TagLibrary library) : base(maximum: 1)
+    {
+        this.library = library;
+    }
+
+
     public override bool Matches(Node room) =>
-        room.tags.HasAll(RoomTag.DeadEnd, RoomTag.Large) && !room.tags.Has(RoomTag.Boss) && !room.tags.Has(RoomTag.Treasure);
+        room.tags.HasAll(library.deadEnd, library.large) && !room.tags.Has(library.boss) && !room.tags.Has(library.treasure);
     
 
-    public override void Apply(Node room) => room.tags.Add(RoomTag.Boss);
+    public override void Apply(Node room) => room.tags.Add(library.boss);
    
 
 
