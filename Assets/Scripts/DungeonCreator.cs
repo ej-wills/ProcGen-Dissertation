@@ -23,9 +23,13 @@ public class DungeonCreator : MonoBehaviour
 
     public TagLibrary tagLibrary;
 
+
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        seed = Random.Range(00000, 99999);
         CreateDungeon();
     }
 
@@ -37,16 +41,18 @@ public class DungeonCreator : MonoBehaviour
 
         for(int i = 0; i < listOFRooms.Count; i++)
         {
-            Material mat = material;
-            if (listOFRooms[i] is RoomNode room && room.tags.Has(tagLibrary.boss)) { mat = bossMaterial; }
-            CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner, mat);
+            //Material mat = material;
+            //if (listOFRooms[i] is RoomNode room && room.tags.Has(tagLibrary.boss)) { mat = bossMaterial; }
+            var node = listOFRooms[i];
+            Color? tint = node is RoomNode ? GetRoomColor(node) : null;
+            CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner, tint);
         }
 
 
 
     }
 
-   private void CreateMesh(Vector2 bottomLeftCorner, Vector2 topRightCorner, Material mat)
+   private void CreateMesh(Vector2 bottomLeftCorner, Vector2 topRightCorner,Color? tint)
     {
         Vector3 bottomLeftV = new Vector3(bottomLeftCorner.x,0,bottomLeftCorner.y);
         Vector3 bottomRightV = new Vector3(topRightCorner.x,0,bottomLeftCorner.y);
@@ -86,8 +92,26 @@ public class DungeonCreator : MonoBehaviour
         dungeonFloor.transform.position = Vector3.zero;
         dungeonFloor.transform.localScale = Vector3.one;
         dungeonFloor.GetComponent<MeshFilter>().mesh = mesh;
-        dungeonFloor.GetComponent<MeshRenderer>().material = mat;
+       // dungeonFloor.GetComponent<MeshRenderer>().material = mat;
+
+        var renderer = dungeonFloor.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        if(tint.HasValue)
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, tint.Value);
+            block.SetColor(ColorId, tint.Value);
+            renderer.SetPropertyBlock(block);
+        }
     }
 
+    Color? GetRoomColor(Node node)
+    {
+        if (node.tags.Has(tagLibrary.boss)) return tagLibrary.boss.debugColor;
+        if(node.tags.Has(tagLibrary.deadEnd)) return tagLibrary.deadEnd.debugColor; 
+        if(node.tags.Has(tagLibrary.large)) return tagLibrary.large.debugColor;
+        if(node.tags.Has(tagLibrary.treasure)) return tagLibrary.treasure.debugColor;
 
+        return null;
+     }
 }

@@ -159,7 +159,7 @@ MonoBehaviour:
   roomBottomCornerModifier: 0.04
   roomTopCornerModifier: 0.793
   roomOffset: 1
-  seed: 11
+  seed: 0
   tagLibrary: {fileID: 11400000, guid: b43f74155d4d2b342be92d07b184052b, type: 2}
 --- !u!4 &14188959
 Transform:
