@@ -33,7 +33,8 @@ public class DungeonCreator : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        CreateDungeon();
+        //CreateDungeon();
+        DestroyDungeon();
     }
 
     public void CreateDungeon()
@@ -144,4 +145,10 @@ public class DungeonCreator : MonoBehaviour
             dungeonRoot = null;
         }
     }
+
+    public void SetIterations(int iterations)
+    {
+        maxIterations = iterations;
+    }
+  
 }

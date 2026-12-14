@@ -11,10 +11,7 @@ public class SimpleCustomEditor : EditorWindow
 
     [MenuItem("Window/UI Toolkit/SimpleCustomEditor")]
 
-    void Start()
-    {
-        
-    }
+   
     public static void ShowExample()
     {
         SimpleCustomEditor wnd = GetWindow<SimpleCustomEditor>();
@@ -27,13 +24,13 @@ public class SimpleCustomEditor : EditorWindow
         VisualElement root = rootVisualElement;
 
         // VisualElements objects can contain other VisualElement following a tree hierarchy.
-        VisualElement label = new Label("Hello World! From C#");
-        root.Add(label);
+        //VisualElement label = new Label("Generator Tools");
+        //root.Add(label);
 
-        Button createDungeon = new Button();
-        createDungeon.name = "Create Dungeon";
-        createDungeon.text = "Re-generate Dungeon Layout";
-        root.Add(createDungeon);
+        //Button createDungeon = new Button();
+        //createDungeon.name = "Create Dungeon";
+        //createDungeon.text = "Re-generate Dungeon Layout";
+        //root.Add(createDungeon);
 
         root.Add(m_VisualTreeAsset.Instantiate());
 
@@ -44,13 +41,16 @@ public class SimpleCustomEditor : EditorWindow
         //root.Add(labelFromUXML);
 
         SetupButtonHandler();
+        SetupSliderHandler(); 
     }
 
     private void SetupButtonHandler()
     {
         VisualElement root = rootVisualElement;
-        var buttons = root.Query<Button>();
-        buttons.ForEach(RegisterHandler);
+        //var buttons = root.Query<Button>();
+        //buttons.ForEach(RegisterHandler);
+        root.Q<Button>("Button1")?.RegisterCallback<ClickEvent>(MakeDungeon);
+        
     }
 
     private void RegisterHandler(Button button)
@@ -66,8 +66,27 @@ public class SimpleCustomEditor : EditorWindow
         {
             m_DungeonCreator = FindAnyObjectByType<DungeonCreator>();
         }
-
         Debug.Log(button.name);
         m_DungeonCreator.CreateDungeon();
+    }
+
+    private void SetupSliderHandler()
+    {
+        rootVisualElement.Q<SliderInt>("MaxIterationsSlider")?.RegisterValueChangedCallback(SetMaxIterations);
+    }
+
+   
+
+    private void SetMaxIterations(ChangeEvent<int> evt)
+    {
+       
+        if (m_DungeonCreator == null)
+        {
+            m_DungeonCreator = FindAnyObjectByType<DungeonCreator>();
+        }
+
+       
+        m_DungeonCreator.SetIterations((int)evt.newValue);
+        Debug.Log(evt.newValue);
     }
 }
