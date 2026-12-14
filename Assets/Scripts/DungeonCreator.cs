@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
+using UnityEditor.UI;
 
 public class DungeonCreator : MonoBehaviour
 {
@@ -23,21 +24,27 @@ public class DungeonCreator : MonoBehaviour
 
     public TagLibrary tagLibrary;
 
+    private GameObject dungeonRoot;
+    
+
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        seed = Random.Range(00000, 99999);
         CreateDungeon();
     }
 
-    private void CreateDungeon()
+    public void CreateDungeon()
     {
+        DestroyDungeon();
+        dungeonRoot = new GameObject("Dungeon");
+        seed = Random.Range(00000, 99999);
         DungeonGenerator generator = new DungeonGenerator(dungeonWidth, dungeonLength);
         UnityEngine.Random.InitState(seed);
         var listOFRooms = generator.CalculateDungeon(maxIterations, roomWidthMin, roomLengthMin, roomBottomCornerModifier, roomTopCornerModifier, roomOffset, corridorWidth, seed, tagLibrary);
+        
 
         for(int i = 0; i < listOFRooms.Count; i++)
         {
@@ -46,10 +53,11 @@ public class DungeonCreator : MonoBehaviour
             var node = listOFRooms[i];
             Color? tint = node is RoomNode ? GetRoomColor(node) : null;
             CreateMesh(listOFRooms[i].BottomLeftAreaCorner, listOFRooms[i].TopRightAreaCorner, tint);
+            
         }
 
-
-
+        
+      
     }
 
    private void CreateMesh(Vector2 bottomLeftCorner, Vector2 topRightCorner,Color? tint)
@@ -89,10 +97,13 @@ public class DungeonCreator : MonoBehaviour
         mesh.triangles = triangles;
 
         GameObject dungeonFloor = new GameObject("Mesh", typeof(MeshFilter), typeof(MeshRenderer));
+        dungeonFloor.transform.SetParent(dungeonRoot.transform, false);
         dungeonFloor.transform.position = Vector3.zero;
         dungeonFloor.transform.localScale = Vector3.one;
         dungeonFloor.GetComponent<MeshFilter>().mesh = mesh;
        // dungeonFloor.GetComponent<MeshRenderer>().material = mat;
+
+
 
         var renderer = dungeonFloor.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = material;
@@ -114,4 +125,23 @@ public class DungeonCreator : MonoBehaviour
 
         return null;
      }
+
+    private void Update()
+    {
+        if(Input.GetKeyDown(KeyCode.F))
+        {
+            
+            CreateDungeon();
+        }
+    }
+
+    private void DestroyDungeon()
+    {
+        if (dungeonRoot != null)
+        {
+            if (Application.isPlaying) Destroy(dungeonRoot);
+            else DestroyImmediate(dungeonRoot);
+            dungeonRoot = null;
+        }
+    }
 }
